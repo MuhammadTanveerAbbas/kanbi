@@ -146,10 +146,10 @@ export default function SignUpPage() {
               />
               <span className="auth-box" aria-hidden="true" style={{
                 width: 17, height: 17, borderRadius: 5, marginTop: 1, flexShrink: 0,
-                border: `1px solid ${agreed ? "#fff" : errors.agreed ? "var(--rd)" : "var(--br)"}`,
-                background: agreed ? "#fff" : "transparent", color: agreed ? "#000" : "var(--tx2)",
+                border: `1px solid ${agreed ? "var(--inv)" : errors.agreed ? "var(--rd)" : "var(--brh)"}`,
+                background: agreed ? "var(--inv)" : "transparent", color: agreed ? "var(--inv2)" : "var(--tx2)",
                 display: "flex", alignItems: "center", justifyContent: "center",
-                transition: "all .15s",
+                transition: "background-color .15s, border-color .15s, box-shadow .15s",
               }}>
                 {agreed && I.check()}
               </span>

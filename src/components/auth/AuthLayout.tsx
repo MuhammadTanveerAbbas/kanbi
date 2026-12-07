@@ -96,7 +96,6 @@ const AUTH_CSS = `
 
   .auth-check { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   .auth-check:focus-visible + .auth-box { border-color: var(--ac) !important; box-shadow: 0 0 0 3px var(--as); }
-  [data-theme="light"] .auth-box { border-color: #000 !important; }
 
   @media (max-width: 480px) {
     .auth-shell { padding: 68px 14px calc(20px + env(safe-area-inset-bottom, 0px)); }

@@ -1,6 +1,6 @@
 "use client";
 // KANBI LANDING PAGE v3
-// Updates: (1) Hero mock matches new dashboard (sidebar+health ring+progress bars)
+// Updates: (1) Hero mock uses a horizontal nav bar with health ring and progress bars
 //          (2) NEW tabbed Product Showcase   Dashboard, Board, Assistant
 import { useTheme as useSiteTheme } from '@/lib/theme';
 import { useState, useEffect, useRef, createContext, useContext, useCallback, type ComponentType } from "react";
@@ -34,6 +34,7 @@ function Styles() {
   .sh:hover{border-color:var(--ac)!important}
   .fi{transition:border-color .18s}
   .tb{transition:border-color .15s,background .15s,color .15s;min-width:0}
+  .tb:not([aria-pressed="true"]):hover{background:var(--bg2);color:var(--tx)}
   .cmp-mobile{display:none;flex-direction:column;gap:12px}
   .cmp-card{border-radius:14px;border:1px solid var(--br);background:var(--bg1);overflow:hidden}
   .cmp-card-head{padding:14px 16px;border-bottom:1px solid var(--br);display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;color:var(--tx)}
@@ -192,7 +193,13 @@ function Styles() {
   @keyframes mobMenuIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
   @keyframes mobLinkIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
   .hero-section{padding:148px 0 80px}
-  .hero-mock-grid{display:grid;grid-template-columns:220px 1fr;min-height:520px}
+  .hero-mock-grid{display:grid;grid-template-columns:1fr;min-height:520px}
+  /* The hero mock is a top bar: brand on the left, nav in one row on the right.
+     One accent, quiet hairlines, 4px spacing. */
+  .msb{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--br);padding:10px 16px;flex-shrink:0;min-width:0;background:var(--bg1)}
+  .msb-brand{padding:0;margin-bottom:0;border-bottom:none;flex-shrink:0}
+  .msb-nav{display:flex;flex-direction:row;align-items:center;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:0;min-width:0}
+  .msb-nav-item{margin:0;padding:8px 11px;font-size:11px;white-space:nowrap;flex-shrink:0;gap:8px}
   .hero-kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
   .hero-charts{display:grid;grid-template-columns:1.05fr .95fr;gap:12px}
   .hero-mock-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -271,10 +278,6 @@ function Styles() {
     .mob-cta:active{transform:scale(.98)}
     .mob-menu-close{width:36px;height:36px;border-radius:9px;border:1px solid var(--br);background:var(--bg1);color:var(--tx2);display:flex;align-items:center;justify-content:center;transition:border-color .15s,color .15s,background .15s}
     .mob-menu-close:hover{border-color:var(--brh);color:var(--tx);background:var(--bg2)}
-    .msb{border-right:none!important;border-bottom:1px solid var(--br)!important;padding:12px 14px!important;display:flex!important;align-items:center!important;justify-content:space-between!important}
-    .msb-brand{padding:0!important;margin-bottom:0!important;border-bottom:none!important}
-    .msb-nav{display:flex!important;flex-direction:row!important;gap:6px!important;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:0!important}
-    .msb-nav-item{flex-shrink:0!important;margin:0!important;padding:8px 11px!important;font-size:11px!important;white-space:nowrap}
   }
   @media(max-width:768px){
     .hh{font-size:clamp(28px,7vw,42px)!important;letter-spacing:-0.03em!important;line-height:1.1!important}
@@ -767,8 +770,8 @@ function Hero() {
         <p style={{ marginTop: 16, fontSize: 12, color: "var(--tx3)" }}>Free plan, 50 AI requests a day, no card required</p>
         <div ref={ref} className="hero-mock-wrap" style={{ marginTop: 48, borderRadius: 16, border: "1px solid var(--br)", background: "var(--bg1)", overflow: "hidden" }}>
           <div className="hero-mock-grid">
-            <div className="msb" style={{ borderRight: "1px solid var(--br)", background: "var(--bg1)", padding: "18px 14px", flexShrink: 0 }}>
-              <div className="msb-brand" style={{ padding: "0 4px 14px", borderBottom: "1px solid var(--br)", marginBottom: 10 }}>
+            <div className="msb">
+              <div className="msb-brand">
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                     <img src="/Kanbi.png" alt="" width={30} height={30} loading="lazy" decoding="async" style={{ width: 30, height: 30, borderRadius: 9, display: "block", flexShrink: 0 }} />
@@ -788,7 +791,7 @@ function Hero() {
                 ].map(item => {
                   const Icon = item.icon;
                   return (
-                    <div key={item.label} className="msb-nav-item" style={{ padding: "10px 10px", margin: "4px 0", borderRadius: 10, background: item.active ? "var(--as)" : "transparent", fontSize: 12, color: item.active ? "var(--ac)" : "var(--tx2)", fontWeight: item.active ? 600 : 500, border: "1px solid", borderColor: item.active ? "var(--ag)" : "transparent", display: "flex", alignItems: "center", gap: 10 }}>
+                    <div key={item.label} className="msb-nav-item" style={{ borderRadius: 9, background: item.active ? "var(--as)" : "transparent", color: item.active ? "var(--ac)" : "var(--tx2)", fontWeight: item.active ? 600 : 500, border: "1px solid", borderColor: item.active ? "var(--ag)" : "transparent", display: "flex", alignItems: "center" }}>
                       <span style={{ width: 24, height: 24, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", background: item.active ? "rgba(94,111,232,0.18)" : "var(--bg2)", color: item.active ? "var(--ac)" : "var(--tx3)" }}><Icon size={13} /></span>
                       <span className="msb-nav-label">{item.label}</span>
                     </div>
@@ -1123,7 +1126,7 @@ function Showcase() {
         </div>
         <div className="tsc" style={{ display: "flex", gap: 4, marginBottom: 28, background: "var(--bg1)", border: "1px solid var(--br)", borderRadius: 12, padding: 4 }}>
           {TABS.map((t, i) => (
-            <button key={t.key} onClick={() => handleTabClick(i, t.key)} className="tb" style={{ flex: 1, padding: "9px 12px", borderRadius: 9, border: active === i ? "1px solid var(--br)" : "1px solid transparent", background: active === i ? "var(--bg1)" : "transparent", color: active === i ? "var(--tx)" : "var(--tx2)", fontSize: 13, fontWeight: active === i ? 500 : 400, cursor: "pointer", whiteSpace: "nowrap" }}>{t.label}</button>
+            <button key={t.key} onClick={() => handleTabClick(i, t.key)} className="tb" aria-pressed={active === i} style={{ flex: 1, padding: "9px 12px", borderRadius: 9, border: `1px solid ${active === i ? "var(--inv)" : "transparent"}`, background: active === i ? "var(--inv)" : "transparent", color: active === i ? "var(--inv2)" : "var(--tx2)", fontSize: 13, fontWeight: active === i ? 500 : 400, cursor: "pointer", whiteSpace: "nowrap" }}>{t.label}</button>
           ))}
         </div>
         <div className="g2" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 32, alignItems: "center" }}>

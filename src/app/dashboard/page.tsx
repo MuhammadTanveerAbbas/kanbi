@@ -7,6 +7,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { Bookmark, House, ListTodo, MessageSquareText, Settings as SettingsIcon, SquareKanban, StickyNote, Workflow } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useTheme } from "@/lib/theme";
 import {
@@ -15,10 +16,11 @@ import {
   type Task, type SavedBoard, type ChatMsg, type Briefing, type BurnoutAlert, type AuthUser, type AppState,
 } from "@/components/dashboard/types";
 import {
-  Icons, StarIcon, BoardStarIcon, ViewBoardIcon, SavedStarIcon, ChatStarIcon, ChatBotIcon, PilotStarIcon, SettingsStarIcon,
+  Icons, ChatBotIcon,
 } from "@/components/dashboard/icons";
 import { PriBadge, Avt, PBar, Toggle, Skeleton, Spinner, EmptyState, Field, StatNote } from "@/components/dashboard/ui";
 import { HealthRing } from "@/components/dashboard/charts";
+import { DashboardSidebar } from "@/components/dashboard/sidebar";
 import { useBoardExport } from "@/components/dashboard/use-board-export";
 import { normalizeBriefingResponse } from "@/lib/autopilot/normalize";
 import { BOARD_TEMPLATES } from "@/lib/templates";
@@ -116,6 +118,7 @@ function GlobalStyles() {
         --radius-sm:8px; --radius-md:12px; --radius-lg:16px; --radius-xl:22px;
         --ur:#f97316;
         --sidebar-w:236px;
+        --topbar-h:68px;
         --content-max:1140px;
         --chat-max:960px;
         --gap-1:8px; --gap-2:12px; --gap-3:16px; --gap-4:24px;
@@ -223,23 +226,24 @@ function GlobalStyles() {
 
       /* ── Nav buttons ── */
       .nav-btn {
-        transition: background .15s, color .15s, transform .1s, border-color .15s, box-shadow .15s;
+        transition: background .15s, color .15s, transform .1s;
       }
-      .nav-btn:hover {
-        background:rgba(99,102,241,0.08) !important;
+      .nav-btn:not([aria-current="page"]):not([aria-selected="true"]):hover {
+        background:var(--bg2) !important;
         color:var(--tx) !important;
-        border-color:rgba(99,102,241,0.18) !important;
-        box-shadow:0 8px 24px rgba(0,0,0,0.08);
       }
-      .nav-btn:active { transform: scale(.97) }
+      .nav-btn:active { transform: scale(.98) }
 
       /* ── Cards ── */
       .card {
-        transition: border-color .18s;
+        transition: border-color .18s, transform .15s;
         position: relative;
         min-width: 0;
       }
-      .card:hover { border-color:var(--brh) !important }
+      .card:hover { 
+        border-color:var(--brh) !important;
+        transform: translateY(-2px);
+      }
 
       /* ── Task cards ── */
       .task-card { transition: border-color .15s, background .15s }
@@ -479,26 +483,27 @@ function GlobalStyles() {
       .quick-ai-btn:hover:not(:disabled) { filter: brightness(1.1); box-shadow: 0 4px 18px rgba(99,102,241,0.42) }
       .quick-ai-btn:disabled { cursor: not-allowed; opacity: .5 }
 
-      /* ── Section labels ── */
-      .nav-section-label {
-        font-size: 12px;
-        font-weight: 500;
-        color: var(--tx2);
-        padding: 0 12px;
-        margin: 16px 0 8px;
-      }
-
       /* ── Grid defaults (desktop) ── */
-      .main-grid-2 { grid-template-columns: repeat(2,minmax(0,1fr)) }
-      .main-grid-3 { grid-template-columns: repeat(3,minmax(0,1fr)) }
-      .main-grid-4 { grid-template-columns: repeat(4,minmax(0,1fr)) }
+      .main-grid-2 { 
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        align-items: start;
+      }
+      .main-grid-3 { 
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        align-items: start;
+      }
+      .main-grid-4 { 
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        align-items: start;
+      }
       .overview-quick-actions { grid-template-columns: repeat(4,minmax(0,1fr)) }
 
       /* ── Breakpoints ─────────────────────────────────────────────────────
          Three, and only three: tablet, phone, narrow phone. */
       @media(max-width:1024px) {
         .xl-hide { display:none !important }
-        .main-grid-3 { grid-template-columns:1fr 1fr !important }
+        .main-grid-3 { grid-template-columns:1fr !important; gap:14px !important }
+        .main-grid-4 { grid-template-columns:1fr 1fr !important; gap:14px !important }
         .main-wrap { margin-left:0 !important }
         .bottom-nav { display:flex !important; height:var(--bottom-nav-h); align-items:stretch }
         .sidebar { display:none !important }
@@ -527,7 +532,7 @@ function GlobalStyles() {
       @media(min-width:1025px) {
         .sidebar-backdrop { display: none }
         .bottom-nav { display:none !important }
-        .topbar-wrap { height: 63px !important; }
+        .topbar-wrap { height: var(--topbar-h) !important; }
       }
 
       /* Coarse pointers get a 44px target. Every icon only control in the
@@ -542,9 +547,9 @@ function GlobalStyles() {
       @media(max-width:768px) {
         .topbar-wrap { padding:0 14px !important }
         .topbar-live { display:none !important }
-        .main-grid-2 { grid-template-columns:1fr !important }
-        .main-grid-3 { grid-template-columns:1fr !important }
-        .main-grid-4 { grid-template-columns:1fr 1fr !important }
+        .main-grid-2 { grid-template-columns:1fr !important; gap:12px !important }
+        .main-grid-3 { grid-template-columns:1fr !important; gap:12px !important }
+        .main-grid-4 { grid-template-columns:1fr 1fr !important; gap:10px !important }
         .page-pad { padding:var(--pad-2) 14px calc(var(--bottom-nav-safe) + var(--gap-2)) !important }
         .kanban-grid { grid-template-columns:1fr !important; min-width:0 !important; gap:var(--gap-3) !important }
         .board-kanban-header { flex-direction:column !important; align-items:stretch !important; padding:12px 14px !important; gap:10px !important }
@@ -585,7 +590,7 @@ function GlobalStyles() {
         .board-input-grid { grid-template-columns:1fr !important }
       }
       @media(max-width:480px) {
-        .main-grid-4 { grid-template-columns:1fr !important }
+        .main-grid-4 { grid-template-columns:1fr !important; gap:10px !important }
         .saved-grid { grid-template-columns:1fr !important }
         .page-pad { padding:var(--pad-1) 12px calc(var(--bottom-nav-safe) + var(--gap-2)) !important }
         .quick-ai-row { flex-wrap:wrap }
@@ -990,17 +995,22 @@ function PageOverview() {
         ))}
       </nav>
 
-      <div className="main-grid-4 stagger" style={{ display:"grid", gap:12 }}>
+      <div className="main-grid-4 stagger" style={{ display:"grid", gap:12, marginBottom:12 }}>
         {statCards.map(s => (
-          <div key={s.label} className="card panel fade-up">
-            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:6, marginBottom:7 }}>
-              <span style={{ fontSize:11, color:"var(--tx2)", fontWeight:600, letterSpacing:"0.01em" }}>{s.label}</span>
+          <div key={s.label} className="card panel fade-up" style={{ 
+            display:"flex", 
+            flexDirection:"column", 
+            minHeight:120,
+            transition:"transform 0.2s, box-shadow 0.2s"
+          }}>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:6, marginBottom:8 }}>
+              <span style={{ fontSize:11.5, color:"var(--tx2)", fontWeight:600, letterSpacing:"0.01em" }}>{s.label}</span>
               <span aria-hidden="true" style={{ color:"var(--tx3)", flexShrink:0 }}>{s.icon}</span>
             </div>
             {isLoading
               ? <Skeleton w="60%" h={28} style={{ marginBottom:6 }}/>
-              : <div className="stat-value" style={{ fontSize:25, fontWeight:600, letterSpacing:"-0.045em",
-                  color: s.color ?? "var(--tx)", lineHeight:1, marginBottom:4,
+              : <div className="stat-value" style={{ fontSize:26, fontWeight:600, letterSpacing:"-0.045em",
+                  color: s.color ?? "var(--tx)", lineHeight:1.1, marginBottom:6,
                   fontFamily:"var(--font-display)", animation:"countUp .5s ease both" }}>
                   {s.value}
                 </div>
@@ -1020,29 +1030,26 @@ function PageOverview() {
                     </button>
                 : s.sub}
             </StatNote>
-            {"prog" in s && s.prog !== undefined && (
-              <div style={{ marginTop:10 }}>
-                <PBar value={s.prog} h={3} color="var(--ac)" label={`${s.label} usage`}/>
-              </div>
-            )}
+            {"prog" in s && s.prog !== undefined && null}
           </div>
         ))}
       </div>
 
       {/* Health + Goals + Priority */}
-      <div className="main-grid-3" style={{ display:"grid", gap:12, alignItems:"stretch" }}>
+      <div className="main-grid-3" style={{ display:"grid", gap:14, alignItems:"stretch" }}>
 
         {/* Workload Health */}
-        <section className="card panel" style={{ display:"flex", flexDirection:"column", gap:12 }}>
-          <div className="panel-head" style={{ marginBottom:0 }}>
+        <section className="card panel" style={{ display:"flex", flexDirection:"column", gap:0 }}>
+          <div className="panel-head" style={{ marginBottom:12 }}>
             <h3 className="panel-title">Workload Health</h3>
-            <span style={{ fontSize:10, padding:"2px 8px", borderRadius:99, fontWeight:600, fontFamily:"var(--font-mono)",
+            <span style={{ fontSize:10.5, padding:"3px 10px", borderRadius:99, fontWeight:600, fontFamily:"var(--font-mono)",
               background: HEALTH_BAND_BG[band],
               color: HEALTH_BAND_FG[band],
               border: `1px solid ${HEALTH_BAND_BORDER[band]}`,
             }}>{HEALTH_BAND_LABELS[band]}</span>
           </div>
-          <div style={{ display:"flex", alignItems:"center", gap:14 }}>
+          {/* Ring + stats row */}
+          <div style={{ display:"flex", alignItems:"center", gap:14, marginBottom:12 }}>
             <HealthRing score={healthScore}/>
             <div style={{ flex:1, display:"flex", flexDirection:"column", gap:6 }}>
               {[
@@ -1051,69 +1058,79 @@ function PageOverview() {
                 { l:"In Progress", v:String(tasks.filter(t=>t.status==="wip").length), c:"var(--am)" },
               ].map(s => (
                 <div key={s.l} style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
-                  padding:"4px 8px", borderRadius:7, background:"var(--bg2)" }}>
-                  <span style={{ fontSize:11, color:"var(--tx3)" }}>{s.l}</span>
-                  <span style={{ fontSize:12, fontWeight:600, color:s.c, fontFamily:"var(--font-mono)" }}>{s.v}</span>
+                  padding:"6px 10px", borderRadius:8, background:"var(--bg2)" }}>
+                  <span style={{ fontSize:11.5, color:"var(--tx3)" }}>{s.l}</span>
+                  <span style={{ fontSize:13, fontWeight:700, color:s.c, fontFamily:"var(--font-mono)" }}>{s.v}</span>
                 </div>
               ))}
             </div>
           </div>
-          <div style={{ padding:"8px 11px", borderRadius:8, marginTop:"auto",
-            background: HEALTH_BAND_BG[band],
-            border: `1px solid ${HEALTH_BAND_BORDER[band]}` }}>
-            <p style={{ fontSize:11, lineHeight:1.5, color: HEALTH_BAND_FG[band] }}>
-              {healthMessage(healthScore)}
-            </p>
+          {/* Message fills remaining space */}
+          <div style={{ flex:1, display:"flex", alignItems:"flex-end" }}>
+            <div style={{ width:"100%", padding:"10px 12px", borderRadius:9,
+              background: HEALTH_BAND_BG[band],
+              border: `1px solid ${HEALTH_BAND_BORDER[band]}` }}>
+              <p style={{ fontSize:11.5, lineHeight:1.6, color: HEALTH_BAND_FG[band] }}>
+                {healthMessage(healthScore)}
+              </p>
+            </div>
           </div>
         </section>
 
         {/* Goals */}
-        <section className="card panel" style={{ display:"flex", flexDirection:"column", gap:12 }}>
-          <div className="panel-head" style={{ marginBottom:0 }}>
+        <section className="card panel" style={{ display:"flex", flexDirection:"column" }}>
+          <div className="panel-head" style={{ marginBottom:12 }}>
             <h3 className="panel-title">Your Goals</h3>
           </div>
+          {/* Three goal rows, each flex:1 so they share height evenly */}
           <div style={{ display:"flex", flexDirection:"column", gap:8, flex:1 }}>
             {[
               { label:"Daily Tasks",     current:done,       goal:dailyGoal,  color:"var(--ac-text)" },
               { label:"Weekly Tasks",    current:weeklyDone, goal:weeklyGoal, color:"var(--gr-text)" },
               { label:"Completion Rate", current:total > 0 ? Math.round((done/total)*100) : 0, goal:100, color:"var(--pu-text)", suffix:"%" },
             ].map(g => (
-              <div key={g.label} style={{ padding:"9px 11px", borderRadius:9, background:"var(--bg2)", border:"1px solid var(--br)" }}>
-                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:7 }}>
-                  <span style={{ fontSize:11.5, color:"var(--tx2)" }}>{g.label}</span>
-                  <span style={{ fontSize:12, fontWeight:600, color:g.color, fontFamily:"var(--font-mono)" }}>
-                    {g.current}<span style={{ fontSize:10, fontWeight:500, color:"var(--tx3)" }}>/{g.goal}{(g as any).suffix ?? ""}</span>
+              <div key={g.label} style={{ flex:1, display:"flex", flexDirection:"column", justifyContent:"center",
+                padding:"10px 12px", borderRadius:10, background:"var(--bg2)", border:"1px solid var(--br)" }}>
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
+                  <span style={{ fontSize:12, color:"var(--tx2)", fontWeight:500 }}>{g.label}</span>
+                  <span style={{ fontSize:13, fontWeight:700, color:g.color, fontFamily:"var(--font-mono)" }}>
+                    {g.current}<span style={{ fontSize:11, fontWeight:500, color:"var(--tx3)" }}>/{g.goal}{(g as any).suffix ?? ""}</span>
                   </span>
                 </div>
-                <PBar value={(g.current / g.goal) * 100} color={g.color} h={5} label={`${g.label} progress`}/>
+                <PBar value={(g.current / g.goal) * 100} color={g.color} h={6} label={`${g.label} progress`}/>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Priority Breakdown. Each row names its priority in words as well as
-            carrying the colour, so the meaning survives without hue. */}
-        <section className="card panel" style={{ display:"flex", flexDirection:"column", gap:12 }}>
-          <div className="panel-head" style={{ marginBottom:0 }}>
+        {/* Priority Breakdown */}
+        <section className="card panel" style={{ display:"flex", flexDirection:"column" }}>
+          <div className="panel-head" style={{ marginBottom:12 }}>
             <h3 className="panel-title">Priority Breakdown</h3>
-            <span style={{ fontSize:10, color:"var(--tx3)", fontFamily:"var(--font-mono)", flexShrink:0 }}>{total} total</span>
+            <span style={{ fontSize:10.5, color:"var(--tx3)", fontFamily:"var(--font-mono)", flexShrink:0 }}>{total} total</span>
           </div>
-          <div style={{ display:"flex", flexDirection:"column", gap:7, flex:1 }}>
+          {/* Four priority rows share height evenly */}
+          <div style={{ display:"flex", flexDirection:"column", gap:8, flex:1 }}>
             {[
               { label:"Urgent", count:urgentCount, color:"var(--am-text)", bg:"rgba(249,115,22,0.08)",  border:"rgba(249,115,22,0.2)"  },
               { label:"High",   count:highCount,   color:"var(--rd-text)", bg:"rgba(239,68,68,0.08)",   border:"rgba(239,68,68,0.2)"   },
               { label:"Medium", count:mediumCount, color:"var(--am-text)", bg:"rgba(245,158,11,0.08)",  border:"rgba(245,158,11,0.2)"  },
-              { label:"Low",    count:lowCount,    color:"var(--tx3)", bg:"var(--bg2)",            border:"var(--br)"             },
+              { label:"Low",    count:lowCount,    color:"var(--tx3)",     bg:"var(--bg2)",             border:"var(--br)"             },
             ].map(p => (
-              <div key={p.label} style={{ display:"flex", alignItems:"center", justifyContent:"space-between",
-                padding:"9px 11px", borderRadius:9, background:p.bg, border:`1px solid ${p.border}` }}>
-                <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:0 }}>
-                  <span aria-hidden="true" style={{ width:7, height:7, borderRadius:"50%", background:p.color, flexShrink:0 }}/>
-                  <span style={{ fontSize:12, color:"var(--tx2)", fontWeight:500 }}>{p.label}</span>
+              <div key={p.label} style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"space-between",
+                padding:"0 12px", borderRadius:10, background:p.bg, border:`1px solid ${p.border}` }}>
+                <div style={{ display:"flex", alignItems:"center", gap:9, minWidth:0 }}>
+                  <span aria-hidden="true" style={{ width:8, height:8, borderRadius:"50%", background:p.color, flexShrink:0 }}/>
+                  <span style={{ fontSize:12.5, color:"var(--tx2)", fontWeight:500 }}>{p.label}</span>
                 </div>
-                <div style={{ display:"flex", alignItems:"center", gap:6, flexShrink:0 }}>
-                  <span style={{ fontSize:13, fontWeight:600, color:p.color, fontFamily:"var(--font-mono)" }}>{p.count}</span>
-                  {total > 0 && <span style={{ fontSize:10, color:"var(--tx3)", fontFamily:"var(--font-mono)" }}>{Math.round((p.count/total)*100)}%</span>}
+                <div style={{ display:"flex", alignItems:"center", gap:7, flexShrink:0 }}>
+                  <span style={{ fontSize:15, fontWeight:700, color:p.color, fontFamily:"var(--font-mono)" }}>{p.count}</span>
+                  {total > 0 && (
+                    <span style={{ fontSize:10.5, color:"var(--tx3)", fontFamily:"var(--font-mono)",
+                      minWidth:28, textAlign:"right" }}>
+                      {Math.round((p.count/total)*100)}%
+                    </span>
+                  )}
                 </div>
               </div>
             ))}
@@ -3217,224 +3234,18 @@ function PageSettings({ theme, toggleTheme }: { theme: Theme; toggleTheme: () =>
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   SIDEBAR
-═══════════════════════════════════════════════════════════════════════════ */
-/**
- * Defined at module scope rather than inside Sidebar. Defining it during render
- * makes React treat every render as producing a new component type, which
- * discards the subtree state and remounts the nav on each parent render.
- */
-function NavBtn({ page, k, label, icon, badge, setPage, onNavigate, collapsed }: {
-  page: Page; k: Page; label: string; icon: ReactNode; badge?: string;
-  setPage: (p: Page) => void; onNavigate?: () => void; collapsed?: boolean;
-}) {
-  const active = page === k;
-  return (
-    <button onClick={() => { setPage(k); onNavigate?.(); }} className="nav-btn"
-      aria-current={active ? "page" : undefined}
-      aria-label={collapsed ? label : undefined}
-      title={collapsed ? label : undefined}
-      style={{
-        width:"100%",
-        padding: collapsed ? "8px" : "7px 10px 7px 8px",
-        borderRadius:"var(--radius-md)", border:"none",
-        background: active ? "var(--bg2)" : "transparent",
-        color: active ? "var(--tx)" : "var(--tx2)",
-        fontSize:13, fontWeight: active ? 600 : 400,
-        cursor:"pointer", display:"flex", alignItems:"center",
-        justifyContent: collapsed ? "center" : "flex-start",
-        gap: collapsed ? 0 : 9,
-        textAlign:"left", marginBottom:2, position:"relative",
-        transition:"border-color .15s,background .15s,color .15s", letterSpacing:"-0.01em",
-      }}>
-
-      <span style={{
-        width:26, height:26, borderRadius:7, flexShrink:0,
-        display:"flex", alignItems:"center", justifyContent:"center",
-        background: active ? "var(--bg3)" : "transparent",
-        color: active ? "var(--tx)" : "inherit",
-        transform: active ? "scale(1.08)" : "scale(1)",
-        transition:"background .18s,color .18s,transform .18s",
-        boxShadow: active ? "0 0 0 1px var(--ag)" : "none",
-      }}>{icon}</span>
-      {!collapsed && <span style={{ flex:1, minWidth:0, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{label}</span>}
-      {!collapsed && badge && (
-        <span style={{
-          fontSize:9, padding:"2px 7px", borderRadius:99, flexShrink:0,
-          background: badge === "AI" ? "var(--as)" : "rgba(167,139,250,0.12)",
-          color: badge === "AI" ? "var(--ac)" : "var(--pu)",
-          fontWeight:600, fontFamily:"var(--font-mono)", letterSpacing:"0.04em",
-          border: `1px solid ${badge === "AI" ? "var(--ag)" : "rgba(167,139,250,0.2)"}`,
-        }}>{badge}</span>
-      )}
-    </button>
-  );
-}
-
-function Sidebar({ page, setPage, theme, toggleTheme, collapsed = false, toggleCollapsed }: {
-  page: Page; setPage: (p: Page) => void; theme: Theme; toggleTheme: () => void;
-  collapsed?: boolean; toggleCollapsed?: () => void;
-}) {
-  const router = useRouter();
-  const { user } = useApp();
-
-  const mainNav: [Page, string, ReactNode][] = [
-    ["overview",  "Overview",     <StarIcon key="overview" size={26}/>        ],
-    ["board",     "Board",        <BoardStarIcon key="board" size={26}/>   ],
-    ["kanban",    "View Board",   <ViewBoardIcon key="kanban" size={26}/>  ],
-    ["saved",     "Saved Boards", <SavedStarIcon key="saved" size={26}/>   ],
-    ["todos",     "Todos",        <Icons.Check key="todos" size={16}/>     ],
-    ["notes",     "Notes",        <Icons.Edit key="notes" size={16}/>      ],
-  ];
-  const aiNav: [Page, string, ReactNode, string?][] = [
-    ["chat",      "Assistant",      <ChatStarIcon key="chat" size={26}/>,    "AI"   ],
-    ["autopilot", "Autopilot",    <PilotStarIcon key="autopilot" size={26}/>,   "AUTO" ],
-  ];
-
-  const boardsUsed  = user?.boards_used_today ?? 0;
-  const boardsLimit = user?.boards_today_limit ?? 10;
-  const usagePct    = Math.min((boardsUsed / boardsLimit) * 100, 100);
-  const usageColor  = usagePct >= 90 ? "var(--rd)" : usagePct >= 70 ? "var(--am)" : "var(--ac)";
-
-  return (
-    <aside id="dash-sidebar" aria-label="Navigation" className="sidebar"
-      tabIndex={-1}
-      style={{
-      /* dvh, not vh: 100vh on iOS is taller than the visible area, which cut
-         the sign out control off the bottom of the drawer. */
-      width: collapsed ? 72 : "var(--sidebar-w)", height:"100dvh", position:"fixed", left:0, top:0, zIndex:50,
-      background:"var(--sb)", borderRight:"1px solid var(--sidebar-border)",
-      display:"flex", flexDirection:"column", transition:"width .18s ease",
-    }}>
-      {/* Logo */}
-      <div style={{ padding:"16px 16px 12px", borderBottom:"1px solid var(--sidebar-border)" }}>
-        <div style={{ display:"flex", alignItems:"center", justifyContent: collapsed ? "center" : "flex-start", gap: collapsed ? 0 : 6 }}>
-          <img
-            src="/Kanbi.png" alt="" width={34} height={34}
-            style={{ width:34, height:34, borderRadius:10, display:"block", flexShrink:0 }}
-            title={collapsed ? "KANBI" : undefined}
-          />
-          {!collapsed && (
-            <div>
-              <span style={{ fontSize:15, fontWeight:600, color:"var(--tx)", letterSpacing:"-0.025em",
-                fontFamily:"var(--font-display)", display:"block", lineHeight:1.1 }}>KANBI</span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Nav */}
-      <nav aria-label="Main" style={{ flex:1, padding: collapsed ? "8px 8px 0" : "8px 10px 0", overflowY:"auto", overflowX:"hidden" }}>
-        {!collapsed && <div className="nav-section-label">Workspace</div>}
-        {mainNav.map(([k, l, i]) => <NavBtn key={k} page={page} k={k} label={l} icon={i} setPage={setPage} collapsed={collapsed}/>)}
-
-        {!collapsed ? (
-          <div className="nav-section-label" style={{ marginTop:18 }}>AI Features</div>
-        ) : (
-          <div aria-hidden="true" style={{ height:1, background:"var(--sidebar-border)", margin:"10px 10px 8px", borderRadius:1 }} />
-        )}
-        {aiNav.map(([k, l, i, b]) => <NavBtn key={k} page={page} k={k} label={l} icon={i} badge={b} setPage={setPage} collapsed={collapsed}/>)}
-
-        {!collapsed ? (
-          <div className="nav-section-label" style={{ marginTop:18 }}>Account</div>
-        ) : (
-          <div aria-hidden="true" style={{ height:1, background:"var(--sidebar-border)", margin:"10px 10px 8px", borderRadius:1 }} />
-        )}
-        <NavBtn page={page} k="settings" label="Settings" icon={<SettingsStarIcon size={26}/>} setPage={setPage} collapsed={collapsed}/>
-      </nav>
-
-      {/* Bottom */}
-      <div style={{ padding: collapsed ? "12px 8px 16px" : "12px 10px 16px", borderTop:"1px solid var(--sidebar-border)", display:"flex", flexDirection:"column", gap:10 }}>
-
-
-        {toggleCollapsed && (
-          <button
-            type="button"
-            onClick={toggleCollapsed}
-            className="btn btn-ghost"
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            style={{
-              width: collapsed ? 40 : "100%",
-              height: 36,
-              margin: collapsed ? "0 auto" : undefined,
-              padding: collapsed ? "0" : "0 10px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: collapsed ? "center" : "flex-start",
-              gap: collapsed ? 0 : 8,
-              borderRadius: "var(--radius-md)",
-              border: "1px solid var(--sidebar-border)",
-              background: "var(--bg2)",
-              color: "var(--tx2)",
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}>
-              {collapsed ? (
-                <>
-                  <rect x="3" y="4" width="18" height="16" rx="2" />
-                  <path d="M9 4v16" />
-                  <path d="m14 10 2 2-2 2" />
-                </>
-              ) : (
-                <>
-                  <rect x="3" y="4" width="18" height="16" rx="2" />
-                  <path d="M9 4v16" />
-                  <path d="m15 10-2 2 2 2" />
-                </>
-              )}
-            </svg>
-            {!collapsed && <span>Collapse sidebar</span>}
-          </button>
-        )}
-
-        {/* User row */}
-        <div style={{ display:"flex", flexDirection: collapsed ? "column" : "row", alignItems:"center", justifyContent: collapsed ? "center" : "flex-start", gap: collapsed ? 8 : 9, padding: collapsed ? "2px 0" : "6px 4px" }}>
-          <Avt name={user?.full_name ?? "User"} size={32} avatarUrl={user?.avatar_url}/>
-          {collapsed ? (
-            <button className="btn btn-ghost btn-icon" aria-label="Log out" title="Log out"
-              onClick={async () => { const s = createClient(); await s.auth.signOut(); router.push("/"); router.refresh(); }}>
-              <Icons.Logout size={13}/>
-            </button>
-          ) : (
-            <>
-              <div style={{ flex:1, minWidth:0 }}>
-                <p style={{ fontSize:12.5, fontWeight:600, color:"var(--tx)", overflow:"hidden",
-                  textOverflow:"ellipsis", whiteSpace:"nowrap", fontFamily:"var(--font-display)",
-                  letterSpacing:"-0.02em" }}>
-                  {(user?.full_name ?? "User").split(" ")[0]}
-                </p>
-              </div>
-              <button className="btn btn-ghost btn-sm" aria-label="Log out"
-                onClick={async () => { const s = createClient(); await s.auth.signOut(); router.push("/"); router.refresh(); }}
-                style={{ display:"inline-flex", alignItems:"center", gap:6, padding:"0 10px", fontSize:11, fontWeight:600, flexShrink:0 }}>
-                <Icons.Logout size={12}/>
-                <span>Log out</span>
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-    </aside>
-  );
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
    BOTTOM NAV (mobile)
 ═══════════════════════════════════════════════════════════════════════════ */
 function BottomNav({ page, setPage, onNavigate }: { page: Page; setPage: (p: Page) => void; onNavigate?: () => void }) {
   const items: [Page, string, ReactNode][] = [
-    ["overview",  "Home",     <StarIcon key="overview" size={19}/>        ],
-    ["board",     "Board",    <BoardStarIcon key="board" size={19}/>   ],
-    ["chat",      "Chat",     <ChatStarIcon key="chat" size={19}/>    ],
-    ["todos",     "Todos",    <Icons.Check key="todos" size={19}/>     ],
-    ["notes",     "Notes",    <Icons.Edit key="notes" size={19}/>      ],
-    ["saved",     "Saved",    <SavedStarIcon key="saved" size={19}/>   ],
-    ["autopilot", "Pilot",    <PilotStarIcon key="autopilot" size={19}/>   ],
-    ["settings",  "Settings", <SettingsStarIcon key="settings" size={19}/>],
+    ["overview",  "Home",     <House key="overview" size={19} strokeWidth={1.8}/>          ],
+    ["board",     "Board",    <SquareKanban key="board" size={19} strokeWidth={1.8}/>     ],
+    ["chat",      "Chat",     <MessageSquareText key="chat" size={19} strokeWidth={1.8}/> ],
+    ["todos",     "Todos",    <ListTodo key="todos" size={19} strokeWidth={1.8}/>         ],
+    ["notes",     "Notes",    <StickyNote key="notes" size={19} strokeWidth={1.8}/>      ],
+    ["saved",     "Saved",    <Bookmark key="saved" size={19} strokeWidth={1.8}/>        ],
+    ["autopilot", "Pilot",    <Workflow key="autopilot" size={19} strokeWidth={1.8}/>     ],
+    ["settings",  "Settings", <SettingsIcon key="settings" size={19} strokeWidth={1.8}/>  ],
   ];
   return (
     <nav className="bottom-nav" aria-label="Main" style={{
@@ -3605,7 +3416,7 @@ function Topbar({ page, theme, toggleTheme, sidebarCollapsed = false }: {
 
   return (
     <header className="topbar-wrap" style={{
-      height:63, borderBottom:"1px solid var(--br)",
+      height:"var(--topbar-h)", borderBottom:"1px solid var(--br)",
       background:"var(--bg1)", display:"flex", alignItems:"center",
       justifyContent:"space-between", padding:"0 20px", flexShrink:0,
       position:"sticky", top:0, zIndex:50,
@@ -3825,8 +3636,8 @@ export default function Dashboard() {
     <AppCtx.Provider value={appState}>
       <GlobalStyles />
       <div className="root-layout" style={{ display:"flex", height:"100vh", background:"var(--bg)", overflow:"hidden" }}>
-        <Sidebar
-          page={page} setPage={setPage} theme={theme} toggleTheme={toggleTheme}
+        <DashboardSidebar
+          page={page} setPage={setPage}
           collapsed={sidebarCollapsed} toggleCollapsed={() => setSidebarCollapsed(c => !c)}
         />
         <div className="main-wrap" style={{ marginLeft: sidebarCollapsed ? 72 : "var(--sidebar-w)", flex:1, display:"flex", flexDirection:"column", overflow:"hidden", minWidth:0 }}>

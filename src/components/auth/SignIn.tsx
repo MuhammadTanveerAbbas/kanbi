@@ -98,9 +98,9 @@ export default function SignInPage() {
                 onChange={e => setRemember(e.target.checked)}
               />
               <span className="auth-box" aria-hidden="true" style={{
-                width: 16, height: 16, borderRadius: 4, border: `1px solid ${remember ? "#fff" : "var(--br)"}`, color: remember ? "#000" : "var(--tx2)",
-                background: remember ? "#fff" : "transparent", flexShrink: 0,
-                display: "flex", alignItems: "center", justifyContent: "center", transition: "border-color .15s,background .15s",
+                width: 16, height: 16, borderRadius: 4, border: `1px solid ${remember ? "var(--inv)" : "var(--brh)"}`, color: remember ? "var(--inv2)" : "var(--tx2)",
+                background: remember ? "var(--inv)" : "transparent", flexShrink: 0,
+                display: "flex", alignItems: "center", justifyContent: "center", transition: "border-color .15s, background-color .15s",
               }}>
                 {remember && I.check()}
               </span>

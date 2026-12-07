@@ -132,7 +132,7 @@ export function appThemeVars(theme: Theme): string {
       ? '--inp:#141414;--card:#0a0a0a;--sb:#050505;--sh:rgba(0,0,0,0.7);' +
         '--card-glow:rgba(94,111,232,0.05);--sidebar-border:rgba(255,255,255,0.14);' +
         '--inv:#fff;--inv2:#000000;'
-      : '--inp:#f2f3fb;--card:#ffffff;--sb:#ffffff;--sh:rgba(0,0,0,0.10);' +
+      : '--inp:#ffffff;--card:#ffffff;--sb:#ffffff;--sh:rgba(0,0,0,0.10);' +
         '--card-glow:rgba(94,111,232,0.04);--sidebar-border:rgba(0,0,0,0.14);' +
         '--inv:#0a0a18;--inv2:#fff;')
   )
